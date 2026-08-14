@@ -1,0 +1,1313 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>오늘의 단어장 · TEPS</title>
+<style>
+  html, body { margin: 0; background: #FCF8EF; font-family: system-ui, sans-serif; }
+  #boot { padding: 40px 20px; text-align: center; color: #8C857A; font-size: 14px; line-height: 1.7; }
+  #boot pre { text-align: left; white-space: pre-wrap; word-break: break-all; background: #fff;
+              border: 1px solid #EAE2D4; border-radius: 12px; padding: 14px; color: #D8434E;
+              font-size: 12px; max-width: 560px; margin: 14px auto 0; }
+</style>
+</head>
+<body>
+<div id="root"><div id="boot">📚 단어장을 불러오는 중…</div></div>
+
+<script>
+  window.__err = function (msg) {
+    var b = document.getElementById("boot");
+    if (!b) { b = document.createElement("div"); b.id = "boot"; document.getElementById("root").appendChild(b); }
+    b.innerHTML = "😥 화면을 여는 중 문제가 생겼어요.<br>아래 내용을 그대로 복사해서 알려주세요.<pre>" +
+                  String(msg).replace(/</g, "&lt;") + "</pre>";
+  };
+  window.addEventListener("error", function (e) {
+    window.__err((e.message || "오류") + (e.filename ? "\n" + e.filename + ":" + e.lineno : ""));
+  });
+  window.addEventListener("unhandledrejection", function (e) { window.__err(e.reason); });
+</script>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.production.min.js" crossorigin></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.3.1/umd/react-dom.production.min.js" crossorigin></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.24.7/babel.min.js" crossorigin></script>
+<script src="https://cdn.tailwindcss.com/3.4.16"></script>
+
+<script>
+  window.addEventListener("load", function () {
+    if (typeof React === "undefined" || typeof ReactDOM === "undefined" || typeof Babel === "undefined") {
+      window.__err("React / Babel 파일을 불러오지 못했습니다. 인터넷 연결이나 광고 차단 확장 프로그램을 확인해 주세요.");
+    }
+  });
+</script>
+
+<script type="text/babel" data-presets="react">
+try {
+const { useEffect, useMemo, useRef, useState } = React;
+
+/* ─────────────────────────  디자인 토큰 : 형광펜 노트  ───────────────────────── */
+const C = {
+  paper: "#FCF8EF",
+  card: "#FFFFFF",
+  ink: "#242229",
+  muted: "#8C857A",
+  line: "#EAE2D4",
+  blue: "#3557B7",
+  yellow: "#FFE27A",
+  coral: "#F2637B",
+  mint: "#2FA97C",
+  red: "#D8434E",
+};
+const F = {
+  disp: "'Fraunces', 'Gowun Batang', Georgia, serif",
+  body: "'Gothic A1', 'IBM Plex Sans KR', system-ui, sans-serif",
+  mono: "'IBM Plex Mono', ui-monospace, monospace",
+};
+const SHADOW = "0 1px 2px rgba(36,34,41,0.05), 0 6px 18px rgba(36,34,41,0.06)";
+const HL = (c = C.yellow) => `linear-gradient(transparent 58%, ${c} 58%, ${c} 94%, transparent 94%)`;
+
+/* ─────────────────────────  기본 단어 (Day 6~10)  ───────────────────────── */
+const SEED = {
+  6: `forbid|동) 금지하다
+tenet|명) (집단의) 주의
+facilitate|동) 용이하게 하다
+revoke|동) 취소하다, 무효로 하다
+cramp|동) 죄다, 구속하다, 경련을 일으키다 / 명) 빗장, 경련
+inoculate|동) 예방 접종하다, 주입하다
+inspire|동) 자극하다, 고무하다
+solicitation|명) 간청
+covet|동) 탐내다
+resort|동) 도움을 청하다, 호소하다
+evolve|동) 진화하다
+desperate|형) 몹시 ~하고 싶어 하는
+contaminate|동) 오염시키다, 더럽히다
+plead|동) 탄원하다
+implement|동) 집행하다, 시행하다
+be inclined to do|~하고 싶어 하다
+endorse|동) (공개적으로) 지지하다, 승인하다, (광고에 나와서 상품을) 홍보하다
+invoke|동) 도움을 청하다, 호소하다, 청원하다
+retaliate|동) 보복하다
+ban|동) 금지하다 / 명) 금지, 금지령
+conviction|명) 신념, 확신
+suppress|동) 억압하다, 진압하다
+impose|동) (벌금을) 부과하다, (의견을) 강요하다
+inhibit|동) 억제하다, 금하다
+hamper|동) 방해하다, 훼방을 놓다
+prohibit|동) 금지하다, 방해하다
+at the urging of|~의 권유로
+taboo|명) 금기
+obliterate|동) 망각하다, 지우다, 없애다
+intrigue|동) ~의 흥미를 돋우다 / 명) 음모
+regain|동) 회복하다, 되찾다
+desire|동) 바라다, 원하다
+alteration|명) 변경
+pray|동) 탄원하다, 기도하다
+authentication|명) 입증, 인증
+eager|형) 열망하는
+altercation|명) 다툼, 언쟁
+appeal|동) 호소하다 / 명) 호소, 간청
+fiasco|명) 대실패
+long for|동) ~을 바라다`,
+  7: `blunder|명) 실수, 실책
+agenda|명) 의제, 안건
+sentence|명) (형량) 선고 / 동) (형량을) 선고하다
+prefer|동) 좋아하다, 선호하다
+deposit|명) 보증금 / 동) 입금하다
+starve|동) 굶주리다, 갈망하다
+acquaintance|명) 아는 사람, 지인
+application|명) 신청, 신청서, 적용, 응용
+prosecution|명) 기소, 고발
+voracious|형) 탐욕스러운
+temper|명) 성질, 성미
+curb|동) 제한하다, 억제하다
+benefit|명) 혜택, 이득, 복리후생 / 동) 이익을 얻다
+limit|동) 제한하다 / 명) 제한, 한계
+stunted|형) 성장[발달]을 저해당한
+limited|형) 제한된, 한정된
+prescription|명) 처방전, 처방약
+restrict|동) 제한하다, 한정하다
+inextricable|형) 탈출할 수 없는, 해결할 수 없는
+stint|동) (비용 등을) 줄이다, 절약하다
+pant|동) 몹시 원하다
+confine|동) 한정하다
+verdict|명) (배심원) 평결
+define|동) 정의하다, 한정하다
+withdrawal|명) 인출, 후퇴
+boundary|명) 경계(선)
+yearning|명) 갈망, 동경
+threshold|명) 문지방, 경계, 한계
+appeal|명) 매력 / 동) 마음에 들다, 매력이 있다
+fetter|명) 속박, 구속 / 동) 속박[구속]하다
+pertinacity|명) 끈기
+arrest|동) 체포하다 / 명) 체포, 억류
+infusion|명) 투입, 고취
+crack down|단속하다
+hassle|명) 골치 아픈 일, 번거로운 일
+constraint|명) 제한, 제약
+discrepancy|명) 모순, 불일치
+prognosis|명) 예후(豫後), 치료 후 경과
+complacency|명) 자기만족, 현 상태에 만족함, 안주
+supplement|명) 보충제 / 동) 보충하다, 보완하다`,
+  8: `intimacy|명) 친교, 친밀함
+compensation|명) 배상(금), 보상
+terms|명) (친한) 사이, 관계, 조건, 조항
+anchor|동) 고정시키다, 정박하다
+conflict|명) 갈등, 충돌 / 동) 충돌하다, 상충되다
+embed|동) 고정시키다
+legacy|명) 유산, 유물
+tardiness|명) 지각
+occasion|명) 경우, (특별) 행사
+compel|동) 강요하다
+evolve|동) 발전[전개]시키다
+compulsory|형) 의무적인
+transition|명) 전환, 변환
+compelling|형) 강제적인
+advance|동) 진보[승진]시키다 / 명) 전진, 진보
+constrain|동) 강요하다, 억제하다
+auction|명) 경매 / 동) 경매하다
+progress|동) 진행하다, 진보하다 / 명) 진보
+credit|명) 신용 거래, 신용, 학점, 공로 / 동) 외상으로 팔다, (공로를) 인정하다
+mandatory|형) 필수의
+contrast|명) 대조, 차이 / 동) 대조하다
+drive|동) 억지로 ~하게 하다
+fasten|동) 묶다, 고정하다
+necessary|형) 필요한, 필수의
+bound|형) 의무인
+enhance|동) 강화[개선]하다
+proliferation|명) 급증, 확산
+fortify|동) 강화하다
+trial|명) 재판, 시험
+reinforce|동) 강화하다
+frugality|명) 검약, 검소
+rebel|명) 반군, 반역자 / 동) 반란을 일으키다
+amnesty|명) 사면
+improve|동) 개선하다, 향상시키다
+amenities|명) 편의 시설
+resident|명) 주민, 수련의(레지던트)
+feature|명) 특집기사, 특징, 특색 / 동) 특징[특집]으로 갖추다
+breakthrough|명) 발전, 약진
+surveillance|명) 감시, 감독
+impose|동) 강요[강제]하다`,
+  9: `composition|명) 구성, 작문, 작곡
+speed|동) 빠르게 하다, 진척시키다
+endure|동) 참다, 견디다
+refine|동) 다듬다, 세련하다
+gist|명) 요점, 요지, 골자, 핵심
+support|동) 지탱하다, 버티다
+annihilation|명) 괴멸, 말살, 멸종
+progressive|형) 진보적인
+sustainable|형) 지속 가능한
+enrich|동) (내용, 질, 가치 등을) 높이다
+belongings|명) 소지품, 소유물
+ongoing|형) 계속되는
+alert|명) 경계, 경보
+underway|형) 진행 중인
+abide|동) (부정·의문문에서) 참다, 견디다
+in progress|진행 중인
+glitch|명) (기계 등의) 결함, 고장
+draft|명) 초고, 초안, 외풍
+disaster|명) 재해, 재난, 참사
+sequel|명) 속편, 후편
+deficit|명) 적자, 부족
+myth|명) 신화, 허구
+surplus|명) 흑자, 나머지
+withstand|동) 저항하다, 견디다, 이겨내다
+demand|명) 수요 / 동) 요구하다
+resist|동) 저항하다, 견디다
+vendor|명) 행상인
+polish|동) 닦다, 윤내다, 다듬다
+disparity|명) 격차, 불일치
+sustain|동) 떠받치다, 유지하다
+infringement|명) 침해, 위반
+vandalism|명) (예술, 문화, 공공시설의) 파괴
+maturity|명) 성숙
+precipitation|명) 강수량, 투하, 낙하
+episode|명) (소설, 방송 등의) 회
+tenable|형) 공격에 견딜 수 있는, 유지할 수 있는
+tolerate|동) 참다, 견디다
+bear|동) 지탱하다, 견디다
+course|명) 진행, 진전
+suffer|동) 고생하다, 견디다`,
+  10: `landmark|명) 명소, 인기 장소
+intolerant|형) 참을 수 없는
+vacancy|명) 빈 방, 빈 집
+amendment|명) (법 등의) 개정, 수정(안)
+compliment|명) 칭찬 / 동) 칭찬하다
+emancipation|명) 해방
+natural resources|명) 천연 자원
+entity|명) 존재(물), 실체
+complex|명) 복합 단지 / 형) 복잡한
+compatibility|명) 조화, 양립, 호환
+critic|명) 비평가, 평론가
+commodity|명) 상품
+measure|명) 조치, 수단 / 동) 측정하다
+extant|형) 현존하는
+streak|명) 연속, 일련
+ingredient|명) 재료
+implication|명) 함축, 암시
+exist|동) 존재하다, 현존하다
+reign|명) 지배, 통치(권) / 동) 통치하다, 군림하다
+fidelity|명) 충성, 충실
+survival|명) 살아남음, 생존
+self-sufficient|형) 자급자족할 수 있는
+civilization|명) 문명
+outlive|동) ~보다 오래 살다, 생존하다
+progress|명) 진보, 진행, 향상
+presence|명) 존재
+being|명) 존재, 실존, 생물
+ally|동) 동맹시키다
+omnipresent|형) 어디든지 있는
+coalesce|동) 연합하다
+utility|명) 공공 설비, 유용성
+confederacy|명) 연합, 동맹
+ubiquitous|형) 도처에 있는, 산재하는
+federate|동) 연합시키다, 연방화하다
+alternative|명) 대안
+affiliation|명) 합동, 제휴
+subsist|동) 존재하다, 내재하다
+pool|동) 공동출자하다, 공동소유하다
+viability|명) 생활력, 생존능력
+bond|명) 묶는[잇는] 것, 유대, 약정`,
+};
+
+function buildSeed() {
+  const out = [];
+  Object.keys(SEED)
+    .map(Number)
+    .sort((a, b) => a - b)
+    .forEach((day) => {
+      SEED[day].split("\n").forEach((line, i) => {
+        const [en, ko] = line.split("|");
+        if (en && ko) out.push({ id: `${day}-${i}`, day, en: en.trim(), ko: ko.trim() });
+      });
+    });
+  return out;
+}
+
+/* ─────────────────────────  저장소 · 유틸  ───────────────────────── */
+const KEY_W = "teps:words:v1";
+const KEY_P = "teps:progress:v1";
+
+function sGet(key) {
+  try {
+    const v = localStorage.getItem(key);
+    return v ? JSON.parse(v) : null;
+  } catch (e) {
+    return null;
+  }
+}
+function sSet(key, val) {
+  try {
+    localStorage.setItem(key, JSON.stringify(val));
+  } catch (e) {}
+}
+
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+const POS = /(명|동|형|부|전|접|감)\)/g;
+const stripPos = (s) => (s || "").replace(POS, " ");
+function normalize(s) {
+  return stripPos(s).replace(/[()[\]{}~·.,/\s'"’‘“”\-—]/g, "").toLowerCase();
+}
+function meaningParts(ko) {
+  return stripPos(ko).split(/[,/]/).map((x) => x.trim()).filter(Boolean);
+}
+function checkWritten(input, ko) {
+  const u = normalize(input);
+  if (!u) return false;
+  const parts = meaningParts(ko).map(normalize).filter(Boolean);
+  parts.push(normalize(ko));
+  return parts.some((p) => p && (p === u || (u.length >= 2 && p.includes(u)) || (p.length >= 2 && u.includes(p))));
+}
+
+const KEY_API = "teps:apikey";
+function getApiKey() {
+  try { return localStorage.getItem(KEY_API) || ""; } catch (e) { return ""; }
+}
+
+async function callClaude(content) {
+  const key = getApiKey();
+  if (!key) throw new Error("NO_KEY");
+  const res = await fetch("https://api.anthropic.com/v1/messages", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "x-api-key": key,
+      "anthropic-version": "2023-06-01",
+      "anthropic-dangerous-direct-browser-access": "true",
+    },
+    body: JSON.stringify({ model: "claude-sonnet-5", max_tokens: 2000, messages: [{ role: "user", content }] }),
+  });
+  if (!res.ok) throw new Error("API " + res.status);
+  const data = await res.json();
+  return (data.content || []).map((b) => (b.type === "text" ? b.text : "")).join("");
+}
+
+function parseJsonArray(text) {
+  const s = text.indexOf("[");
+  const e = text.lastIndexOf("]");
+  if (s === -1 || e === -1) throw new Error("형식 오류");
+  return JSON.parse(text.slice(s, e + 1));
+}
+
+/* ─────────────────────────  공용 UI  ───────────────────────── */
+function Btn({ children, onClick, kind = "solid", disabled, style }) {
+  const base = {
+    fontFamily: F.body,
+    fontSize: 15,
+    fontWeight: 600,
+    padding: "12px 20px",
+    borderRadius: 12,
+    cursor: disabled ? "not-allowed" : "pointer",
+    opacity: disabled ? 0.4 : 1,
+    transition: "transform .12s, box-shadow .12s",
+    boxShadow: kind === "ghost" ? "none" : "0 2px 0 rgba(36,34,41,0.12)",
+  };
+  const kinds = {
+    solid: { background: C.blue, color: "#fff", border: "none" },
+    ghost: { background: "transparent", color: C.ink, border: `1.5px solid ${C.line}` },
+    warm: { background: C.yellow, color: C.ink, border: "none" },
+    coral: { background: C.coral, color: "#fff", border: "none" },
+  };
+  return (
+    <button onClick={disabled ? undefined : onClick} disabled={disabled} style={{ ...base, ...kinds[kind], ...style }}>
+      {children}
+    </button>
+  );
+}
+
+function Chip({ children, active, onClick, tone = C.blue }) {
+  return (
+    <button
+      onClick={onClick}
+      style={{
+        fontFamily: F.body,
+        fontSize: 13,
+        fontWeight: active ? 700 : 500,
+        padding: "8px 14px",
+        borderRadius: 999,
+        cursor: "pointer",
+        background: active ? tone : C.card,
+        color: active ? "#fff" : C.muted,
+        border: `1.5px solid ${active ? tone : C.line}`,
+        transition: "background .15s",
+      }}
+    >
+      {children}
+    </button>
+  );
+}
+
+function Bar({ pct, color = C.mint }) {
+  return (
+    <div style={{ height: 10, background: C.line, borderRadius: 999, overflow: "hidden" }}>
+      <div style={{ width: `${pct}%`, height: "100%", background: color, borderRadius: 999, transition: "width .35s" }} />
+    </div>
+  );
+}
+
+function Card({ children, style, onClick }) {
+  return (
+    <div onClick={onClick} style={{ background: C.card, borderRadius: 18, boxShadow: SHADOW, border: `1px solid ${C.line}`, ...style }}>
+      {children}
+    </div>
+  );
+}
+
+function Section({ label, children }) {
+  return (
+    <div style={{ marginBottom: 24 }}>
+      <div style={{ fontFamily: F.body, fontSize: 14, fontWeight: 700, color: C.ink, marginBottom: 10 }}>{label}</div>
+      {children}
+    </div>
+  );
+}
+
+/* ─────────────────────────  📖 암기장  ───────────────────────── */
+function StudyView({ words, days, day, setDay, prog, toggleKnown }) {
+  const [mode, setMode] = useState("list");
+  const [sheet, setSheet] = useState(true);
+  const [peek, setPeek] = useState({});
+  const [idx, setIdx] = useState(0);
+  const [flip, setFlip] = useState(false);
+
+  const list = useMemo(() => words.filter((w) => w.day === day), [words, day]);
+  useEffect(() => {
+    setPeek({});
+    setIdx(0);
+    setFlip(false);
+  }, [day, mode]);
+
+  const knownCount = list.filter((w) => prog[w.id]?.known).length;
+  const cur = list[idx];
+
+  return (
+    <div>
+      <div className="flex flex-wrap items-center gap-2" style={{ marginBottom: 16 }}>
+        {days.map((d) => (
+          <Chip key={d} active={d === day} onClick={() => setDay(d)}>
+            DAY {d}
+          </Chip>
+        ))}
+      </div>
+
+      <Card style={{ padding: 16, marginBottom: 16 }}>
+        <div className="flex items-center justify-between" style={{ gap: 14 }}>
+          <div style={{ flex: 1 }}>
+            <div style={{ fontFamily: F.body, fontSize: 13, color: C.muted, marginBottom: 8 }}>
+              ✅ 외운 단어 <b style={{ color: C.ink }}>{knownCount}</b> / {list.length}
+            </div>
+            <Bar pct={list.length ? (knownCount / list.length) * 100 : 0} />
+          </div>
+          <div className="flex gap-2">
+            <Chip active={mode === "list"} onClick={() => setMode("list")}>📋 목록</Chip>
+            <Chip active={mode === "card"} onClick={() => setMode("card")}>🃏 카드</Chip>
+          </div>
+        </div>
+      </Card>
+
+      {mode === "list" && (
+        <>
+          <div className="flex items-center justify-between" style={{ marginBottom: 10, gap: 10 }}>
+            <span style={{ fontFamily: F.body, fontSize: 12.5, color: C.muted }}>👆 뜻을 누르면 한 줄씩 보여요</span>
+            <button
+              onClick={() => {
+                setSheet(!sheet);
+                setPeek({});
+              }}
+              style={{
+                fontFamily: F.body, fontSize: 13, fontWeight: 600, padding: "8px 14px", borderRadius: 999,
+                cursor: "pointer", background: sheet ? C.red : C.card, color: sheet ? "#fff" : C.red,
+                border: `1.5px solid ${C.red}`,
+              }}
+            >
+              {sheet ? "🟥 빨간 시트 덮음" : "⬜ 빨간 시트 걷음"}
+            </button>
+          </div>
+
+          <Card style={{ position: "relative", overflow: "hidden" }}>
+            {sheet && (
+              <div
+                aria-hidden
+                style={{
+                  position: "absolute", top: 0, bottom: 0, left: "46%", right: 0,
+                  background: "rgba(216,67,78,0.36)", borderLeft: "1px solid rgba(216,67,78,0.45)",
+                  pointerEvents: "none", zIndex: 1,
+                }}
+              />
+            )}
+            {list.map((w, i) => {
+              const hidden = sheet && !peek[w.id];
+              const known = !!prog[w.id]?.known;
+              return (
+                <div key={w.id} className="flex items-stretch" style={{ borderTop: i === 0 ? "none" : `1px solid ${C.line}` }}>
+                  <button
+                    onClick={() => toggleKnown(w.id)}
+                    title="외웠으면 눌러 체크"
+                    style={{
+                      width: 40, flexShrink: 0, background: known ? C.mint : "transparent",
+                      color: known ? "#fff" : C.muted, border: "none", borderRight: `1px solid ${C.line}`,
+                      fontFamily: F.mono, fontSize: 11, cursor: "pointer",
+                    }}
+                  >
+                    {known ? "✓" : i + 1}
+                  </button>
+                  <div style={{ width: "calc(46% - 40px)", padding: "12px 12px", fontFamily: F.disp, fontSize: 19, color: C.ink, lineHeight: 1.25, wordBreak: "break-word" }}>
+                    {w.en}
+                  </div>
+                  <div
+                    onClick={() => sheet && setPeek((p) => ({ ...p, [w.id]: !p[w.id] }))}
+                    style={{
+                      width: "54%", padding: "12px 12px", fontFamily: F.body, fontSize: 14, lineHeight: 1.55,
+                      color: hidden ? "transparent" : C.red, background: hidden ? "transparent" : C.card,
+                      position: "relative", zIndex: hidden ? 0 : 2, cursor: sheet ? "pointer" : "default",
+                      userSelect: hidden ? "none" : "auto",
+                    }}
+                  >
+                    {w.ko}
+                  </div>
+                </div>
+              );
+            })}
+          </Card>
+        </>
+      )}
+
+      {mode === "card" && cur && (
+        <div>
+          <Card
+            onClick={() => setFlip(!flip)}
+            style={{ padding: "48px 24px", minHeight: 240, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", textAlign: "center", cursor: "pointer" }}
+          >
+            <div style={{ fontFamily: F.mono, fontSize: 12, color: C.muted, marginBottom: 20 }}>
+              {idx + 1} / {list.length}
+            </div>
+            <div style={{ fontFamily: F.disp, fontSize: 40, color: C.ink, lineHeight: 1.15 }}>{cur.en}</div>
+            <div style={{ marginTop: 20, fontFamily: F.body, fontSize: 16, color: flip ? C.red : C.muted, lineHeight: 1.6, maxWidth: 460 }}>
+              {flip ? cur.ko : "🔎 카드를 눌러 뜻 보기"}
+            </div>
+          </Card>
+          <div className="flex items-center justify-between" style={{ marginTop: 14, gap: 8 }}>
+            <Btn kind="ghost" onClick={() => { setIdx(Math.max(0, idx - 1)); setFlip(false); }} disabled={idx === 0}>← 이전</Btn>
+            <Btn
+              kind={prog[cur.id]?.known ? "solid" : "ghost"}
+              onClick={() => toggleKnown(cur.id)}
+              style={prog[cur.id]?.known ? { background: C.mint } : {}}
+            >
+              {prog[cur.id]?.known ? "✅ 외움" : "외웠어요"}
+            </Btn>
+            <Btn onClick={() => { setIdx(Math.min(list.length - 1, idx + 1)); setFlip(false); }} disabled={idx >= list.length - 1}>다음 →</Btn>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+/* ─────────────────────────  ✍️ 테스트  ───────────────────────── */
+function TestView({ words, days, prog, record, jump }) {
+  const [stage, setStage] = useState("setup");
+  const [type, setType] = useState("write");
+  const [scope, setScope] = useState("day");
+  const [pickDays, setPickDays] = useState([days[days.length - 1]]);
+  const [qs, setQs] = useState([]);
+  const [i, setI] = useState(0);
+  const [input, setInput] = useState("");
+  const [revealed, setRevealed] = useState(false);
+  const [ok, setOk] = useState(false);
+  const [log, setLog] = useState([]);
+  const [retryRound, setRetryRound] = useState(0);
+
+  useEffect(() => {
+    if (jump && jump.n) {
+      setScope(jump.scope);
+      setStage("setup");
+    }
+  }, [jump?.n]);
+
+  const pool = useMemo(() => {
+    if (scope === "wrong") return words.filter((w) => (prog[w.id]?.w || 0) > 0);
+    if (scope === "unknown") return words.filter((w) => !prog[w.id]?.known);
+    if (scope === "all") return words;
+    return words.filter((w) => pickDays.includes(w.day));
+  }, [words, scope, pickDays, prog]);
+
+  function toggleDay(d) {
+    setPickDays((p) => (p.includes(d) ? p.filter((x) => x !== d) : [...p, d]));
+    setScope("day");
+  }
+
+  function makeChoice(w, all) {
+    const others = shuffle(all.filter((x) => x.id !== w.id && normalize(x.ko) !== normalize(w.ko))).slice(0, 3);
+    const opts = shuffle([w.ko, ...others.map((o) => o.ko)]);
+    return { kind: "choice", word: w, options: opts, answer: w.ko };
+  }
+
+  function startWith(picked, t, round) {
+    setRetryRound(round);
+    if (!picked.length) return;
+    const bank = pool.length >= 4 ? pool : words;
+    setQs(picked.map((w) => (t === "write" ? { kind: "write", word: w } : makeChoice(w, bank))));
+    setI(0); setInput(""); setRevealed(false); setLog([]); setStage("run");
+  }
+
+  const start = () => startWith(shuffle(pool), type, 0);
+  const retryWrong = () => {
+    const list = log.filter((x) => !x.correct).map((x) => x.q.word);
+    startWith(shuffle(list), type, retryRound + 1);
+  };
+
+  const q = qs[i];
+
+  function submit(choice) {
+    if (revealed) return;
+    const correct = q.kind === "write" ? checkWritten(input, q.word.ko) : choice === q.answer;
+    setOk(correct);
+    setRevealed(true);
+    setLog((L) => [...L, { q, correct, given: q.kind === "write" ? input : choice }]);
+    record(q.word.id, correct);
+  }
+  function override() {
+    setOk(true);
+    setLog((L) => L.map((x, k) => (k === L.length - 1 ? { ...x, correct: true } : x)));
+    record(q.word.id, true, true);
+  }
+  function next() {
+    if (i >= qs.length - 1) setStage("result");
+    else { setI(i + 1); setInput(""); setRevealed(false); }
+  }
+
+  /* ── 설정 ── */
+  if (stage === "setup")
+    return (
+      <div>
+        <Section label="✍️ 어떻게 풀까요">
+          <div className="flex flex-wrap gap-2">
+            <Chip active={type === "write"} onClick={() => setType("write")}>✏️ 뜻 쓰기</Chip>
+            <Chip active={type === "choice"} onClick={() => setType("choice")}>🔤 4지선다</Chip>
+          </div>
+          <p style={{ fontFamily: F.body, fontSize: 13, color: C.muted, marginTop: 10, lineHeight: 1.7 }}>
+            {type === "write" && "영단어를 보고 한글 뜻을 직접 씁니다. 부분 정답도 넉넉히 인정하고, 애매하면 직접 정답 처리할 수 있어요."}
+            {type === "choice" && "영단어를 보고 뜻 네 개 중 하나를 고릅니다. 오답 보기는 같은 범위의 다른 단어에서 가져옵니다."}
+          </p>
+        </Section>
+
+        <Section label="📚 어디서 낼까요">
+          <div className="flex flex-wrap gap-2" style={{ marginBottom: 10 }}>
+            {days.map((d) => (
+              <Chip key={d} active={scope === "day" && pickDays.includes(d)} onClick={() => toggleDay(d)}>DAY {d}</Chip>
+            ))}
+          </div>
+          <div className="flex flex-wrap gap-2">
+            <Chip active={scope === "all"} onClick={() => setScope("all")}>📖 전체</Chip>
+            <Chip active={scope === "wrong"} onClick={() => setScope("wrong")} tone={C.coral}>🔁 틀린 단어만</Chip>
+            <Chip active={scope === "unknown"} onClick={() => setScope("unknown")}>🌱 아직 못 외운 것</Chip>
+          </div>
+        </Section>
+
+        <Card style={{ padding: 16, display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, flexWrap: "wrap" }}>
+          <span style={{ fontFamily: F.body, fontSize: 14, color: C.muted }}>
+            선택한 범위 <b style={{ color: C.ink }}>{pool.length}</b>문제를 풉니다
+          </span>
+          <Btn onClick={start} disabled={pool.length === 0}>테스트 시작 🚀</Btn>
+        </Card>
+        {pool.length === 0 && (
+          <p style={{ fontFamily: F.body, fontSize: 13, color: C.muted, marginTop: 12 }}>
+            이 범위에는 단어가 없어요. Day를 고르거나 '전체'로 바꿔 보세요.
+          </p>
+        )}
+      </div>
+    );
+
+  /* ── 로딩 ── */
+  /* ── 결과 ── */
+  if (stage === "result") {
+    const right = log.filter((x) => x.correct).length;
+    const wrongs = log.filter((x) => !x.correct);
+    const rate = log.length ? Math.round((right / log.length) * 100) : 0;
+    const cheer = rate === 100 ? "만점이에요! 🎉" : rate >= 80 ? "거의 다 왔어요 👏" : rate >= 50 ? "절반 넘겼어요 💪" : "오답부터 다시 잡아봐요 🔁";
+    return (
+      <div>
+        <Card style={{ padding: 28, textAlign: "center" }}>
+          {retryRound > 0 && (
+            <div style={{ fontFamily: F.body, fontSize: 12, color: C.coral, fontWeight: 700, marginBottom: 6 }}>
+              🔁 오답 재도전 {retryRound}회차
+            </div>
+          )}
+          <div style={{ fontFamily: F.disp, fontSize: 58, color: C.ink, lineHeight: 1.05 }}>
+            {right}
+            <span style={{ fontSize: 26, color: C.muted }}> / {log.length}</span>
+          </div>
+          <div style={{ marginTop: 12, maxWidth: 300, marginLeft: "auto", marginRight: "auto" }}>
+            <Bar pct={rate} color={rate >= 80 ? C.mint : C.yellow} />
+          </div>
+          <div style={{ fontFamily: F.body, fontSize: 15, fontWeight: 600, color: C.ink, marginTop: 14 }}>{cheer}</div>
+        </Card>
+
+        {wrongs.length > 0 && (
+          <>
+            <div style={{ fontFamily: F.body, fontSize: 14, fontWeight: 700, margin: "22px 0 10px" }}>
+              <span style={{ background: HL(C.coral), padding: "0 2px" }}>❌ 틀린 단어 {wrongs.length}개</span>
+            </div>
+            <Card>
+              {wrongs.map((x, k) => (
+                <div key={k} style={{ padding: "12px 16px", borderTop: k ? `1px solid ${C.line}` : "none" }}>
+                  <span style={{ fontFamily: F.disp, fontSize: 18, color: C.ink }}>{x.q.word.en}</span>
+                  <span style={{ fontFamily: F.body, fontSize: 13.5, color: C.red, marginLeft: 10 }}>{x.q.word.ko}</span>
+                </div>
+              ))}
+            </Card>
+            <div style={{ marginTop: 14 }}>
+              <Btn kind="coral" onClick={retryWrong} style={{ width: "100%" }}>
+                🔁 틀린 {wrongs.length}문제만 다시 풀기
+              </Btn>
+            </div>
+          </>
+        )}
+
+        <div className="flex flex-wrap gap-2" style={{ marginTop: 14 }}>
+          <Btn kind="ghost" onClick={() => setStage("setup")}>⚙️ 다시 설정</Btn>
+          <Btn kind="ghost" onClick={start}>🔄 같은 조건으로 한 번 더</Btn>
+        </div>
+      </div>
+    );
+  }
+
+  /* ── 진행 ── */
+  return (
+    <div>
+      <div style={{ marginBottom: 16 }}>
+        <div className="flex items-center justify-between" style={{ marginBottom: 8 }}>
+          <span style={{ fontFamily: F.body, fontSize: 13, color: C.muted, fontWeight: 600 }}>
+            {retryRound > 0 ? "🔁 오답 재도전 · " : ""}{i + 1} / {qs.length}
+          </span>
+          <button onClick={() => setStage("setup")} style={{ fontFamily: F.body, fontSize: 13, color: C.muted, background: "none", border: "none", cursor: "pointer" }}>
+            그만두기
+          </button>
+        </div>
+        <Bar pct={((i + (revealed ? 1 : 0)) / qs.length) * 100} color={retryRound > 0 ? C.coral : C.yellow} />
+      </div>
+
+
+      <Card style={{ padding: "28px 22px" }}>
+        <div style={{ fontFamily: F.disp, fontSize: 38, lineHeight: 1.2, color: C.ink, textAlign: "center" }}>{q.word.en}</div>
+
+        {q.kind === "write" && (
+          <div style={{ marginTop: 24 }}>
+            <input
+              autoFocus
+              value={input}
+              onChange={(e) => setInput(e.target.value)}
+              onKeyDown={(e) => { if (e.key === "Enter") revealed ? next() : submit(); }}
+              placeholder="한글 뜻을 입력하세요"
+              disabled={revealed}
+              style={{
+                width: "100%", fontFamily: F.body, fontSize: 17, padding: "14px 16px", background: C.paper,
+                border: `1.5px solid ${revealed ? (ok ? C.mint : C.coral) : C.line}`, borderRadius: 12, color: C.ink, outline: "none",
+              }}
+            />
+          </div>
+        )}
+
+        {q.kind === "choice" && (
+          <div style={{ marginTop: 24, display: "grid", gap: 10 }}>
+            {q.options.map((o, k) => {
+              const isAns = o === q.answer;
+              const chosen = revealed && log[log.length - 1]?.given === o;
+              let bd = C.line, bg = C.paper, col = C.ink;
+              if (revealed && isAns) { bd = C.mint; bg = "rgba(47,169,124,0.12)"; col = C.mint; }
+              else if (chosen) { bd = C.coral; bg = "rgba(242,99,123,0.12)"; col = C.coral; }
+              return (
+                <button
+                  key={k}
+                  onClick={() => submit(o)}
+                  disabled={revealed}
+                  style={{
+                    textAlign: "left", padding: "14px 16px", border: `1.5px solid ${bd}`, background: bg, color: col,
+                    borderRadius: 12, cursor: revealed ? "default" : "pointer",
+                    fontFamily: F.body, fontSize: 15, lineHeight: 1.5,
+                  }}
+                >
+                  <span style={{ fontFamily: F.mono, fontSize: 12, color: C.muted, marginRight: 10 }}>{"abcd"[k]}</span>
+                  {o}
+                </button>
+              );
+            })}
+          </div>
+        )}
+
+        {revealed && (
+          <div style={{ marginTop: 22, paddingTop: 18, borderTop: `1px solid ${C.line}` }}>
+            <div style={{ fontFamily: F.body, fontSize: 14, fontWeight: 700, color: ok ? C.mint : C.coral }}>
+              {ok ? "⭕ 정답이에요" : "❌ 다시 한 번"}
+            </div>
+            <div style={{ fontFamily: F.disp, fontSize: 21, color: C.ink, marginTop: 8 }}>{q.word.en}</div>
+            <div style={{ fontFamily: F.body, fontSize: 14, color: C.red, marginTop: 3, lineHeight: 1.6 }}>{q.word.ko}</div>
+          </div>
+        )}
+      </Card>
+
+      <div className="flex flex-wrap gap-2" style={{ marginTop: 16 }}>
+        {!revealed && q.kind === "write" && <Btn onClick={() => submit()}>정답 확인</Btn>}
+        {revealed && !ok && <Btn kind="ghost" onClick={override}>🙆 직접 정답 처리</Btn>}
+        {revealed && <Btn kind="warm" onClick={next}>{i >= qs.length - 1 ? "결과 보기 🏁" : "다음 문제 →"}</Btn>}
+      </div>
+    </div>
+  );
+}
+
+/* ─────────────────────────  🔁 오답 노트  ───────────────────────── */
+function WrongView({ words, prog, clearAll, clearOne, goTest }) {
+  const rows = words
+    .map((w) => ({ w, p: prog[w.id] || {} }))
+    .filter((r) => (r.p.w || 0) > 0)
+    .sort((a, b) => (b.p.w || 0) - (a.p.w || 0));
+
+  if (!rows.length)
+    return (
+      <Card style={{ padding: "56px 24px", textAlign: "center" }}>
+        <div style={{ fontSize: 36 }}>🌤️</div>
+        <div style={{ fontFamily: F.disp, fontSize: 24, color: C.ink, marginTop: 12 }}>오답이 없어요</div>
+        <div style={{ fontFamily: F.body, fontSize: 13.5, color: C.muted, marginTop: 8, lineHeight: 1.7 }}>
+          테스트에서 틀린 단어가 여기에 모입니다.<br />맞히면 자동으로 목록에서 빠져요.
+        </div>
+      </Card>
+    );
+
+  return (
+    <div>
+      <Card style={{ padding: 18, marginBottom: 16 }}>
+        <div className="flex items-center justify-between flex-wrap" style={{ gap: 12 }}>
+          <div>
+            <div style={{ fontFamily: F.body, fontSize: 15, fontWeight: 700, color: C.ink }}>
+              <span style={{ background: HL(C.coral), padding: "0 3px" }}>틀린 단어 {rows.length}개</span>
+            </div>
+            <div style={{ fontFamily: F.body, fontSize: 12.5, color: C.muted, marginTop: 6 }}>
+              한 번 맞히면 목록에서 사라집니다
+            </div>
+          </div>
+          <Btn kind="coral" onClick={goTest}>🔁 오답만 다시 풀기</Btn>
+        </div>
+      </Card>
+
+      <Card>
+        {rows.map((r, k) => (
+          <div key={r.w.id} className="flex items-center" style={{ borderTop: k ? `1px solid ${C.line}` : "none", padding: "12px 14px", gap: 12 }}>
+            <div style={{ width: 40, flexShrink: 0, fontFamily: F.mono, fontSize: 12, color: C.coral, fontWeight: 600 }}>×{r.p.w}</div>
+            <div style={{ flex: 1, minWidth: 0 }}>
+              <div style={{ fontFamily: F.disp, fontSize: 19, color: C.ink }}>{r.w.en}</div>
+              <div style={{ fontFamily: F.body, fontSize: 13.5, color: C.red, lineHeight: 1.5 }}>{r.w.ko}</div>
+            </div>
+            <div style={{ fontFamily: F.mono, fontSize: 11, color: C.muted }}>D{r.w.day}</div>
+            <button
+              onClick={() => clearOne(r.w.id)}
+              title="이 단어를 오답에서 빼기"
+              style={{ background: "none", border: "none", color: C.muted, cursor: "pointer", fontSize: 15, padding: "0 2px" }}
+            >
+              ✕
+            </button>
+          </div>
+        ))}
+      </Card>
+
+      <div style={{ marginTop: 14 }}>
+        <Btn kind="ghost" onClick={clearAll}>🧹 오답 기록 모두 비우기</Btn>
+      </div>
+    </div>
+  );
+}
+
+/* ─────────────────────────  ➕ 단어 추가  ───────────────────────── */
+function AddView({ words, days, onSave }) {
+  const [day, setDay] = useState(Math.max(...days) + 1);
+  const [rows, setRows] = useState([]);
+  const [status, setStatus] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [text, setText] = useState("");
+  const [apiKey, setApiKey] = useState(getApiKey());
+  const [keySaved, setKeySaved] = useState(false);
+  const fileRef = useRef(null);
+
+  function saveKey() {
+    try { localStorage.setItem(KEY_API, apiKey.trim()); } catch (e) {}
+    setKeySaved(true);
+    setTimeout(function () { setKeySaved(false); }, 2000);
+  }
+
+  async function fromPdf(file) {
+    setBusy(true);
+    setStatus("📄 PDF를 읽는 중…");
+    try {
+      const b64 = await new Promise((res, rej) => {
+        const r = new FileReader();
+        r.onload = () => res(String(r.result).split(",")[1]);
+        r.onerror = () => rej(new Error("읽기 실패"));
+        r.readAsDataURL(file);
+      });
+      const got = [];
+      for (const [from, to] of [[1, 20], [21, 40]]) {
+        setStatus(`✏️ ${from}–${to}번을 정리하는 중…`);
+        const prompt = `이 PDF의 '텝스 최빈출 단어 학습' 표에서 ${from}번부터 ${to}번까지의 항목만 추출하세요.
+각 항목은 영어 표제어(en)와 한국어 뜻(ko)입니다. ko는 PDF에 적힌 그대로 쓰되 줄바꿈은 공백으로 이어 붙이고, 품사가 여러 개면 " / "로 구분하세요.
+아래 JSON 배열만 출력하세요. 설명·마크다운 금지.
+[{"en":"","ko":""}]`;
+        const txt = await callClaude([
+          { type: "document", source: { type: "base64", media_type: "application/pdf", data: b64 } },
+          { type: "text", text: prompt },
+        ]);
+        parseJsonArray(txt).forEach((x) => {
+          if (x && x.en && x.ko) got.push({ en: String(x.en).trim(), ko: String(x.ko).trim() });
+        });
+      }
+      if (!got.length) throw new Error("표 없음");
+      setRows(got);
+      setStatus(`✅ ${got.length}개를 읽었어요. 아래에서 확인하고 저장하세요.`);
+    } catch (e) {
+      setStatus(
+        String(e.message) === "NO_KEY"
+          ? "🔑 위에 API 키를 먼저 저장해 주세요. 키 없이 쓰려면 아래 '텍스트로 붙여넣기'를 이용하세요."
+          : "PDF에서 단어를 읽지 못했어요. 아래 '텍스트로 붙여넣기'를 써 보세요."
+      );
+    }
+    setBusy(false);
+  }
+
+  async function fromText() {
+    if (!text.trim()) return;
+    setBusy(true);
+    setStatus("✏️ 붙여넣은 내용을 정리하는 중…");
+    const local = text
+      .split("\n")
+      .map((l) => l.split(/\t|\s{2,}|\|/).map((x) => x.trim()).filter(Boolean))
+      .filter((p) => p.length >= 2 && /[a-zA-Z]/.test(p[0]) && /[가-힣]/.test(p.slice(1).join(" ")))
+      .map((p) => ({ en: p[0], ko: p.slice(1).join(" ") }));
+    if (local.length >= 5) {
+      setRows(local);
+      setStatus(`✅ ${local.length}개를 읽었어요. 아래에서 확인하고 저장하세요.`);
+      setBusy(false);
+      return;
+    }
+    try {
+      const txt = await callClaude([
+        {
+          type: "text",
+          text: `아래 텍스트에서 영어 표제어(en)와 한국어 뜻(ko) 쌍을 모두 뽑아 JSON 배열만 출력하세요. 설명·마크다운 금지.
+[{"en":"","ko":""}]
+
+${text.slice(0, 6000)}`,
+        },
+      ]);
+      const arr = parseJsonArray(txt).filter((x) => x && x.en && x.ko);
+      setRows(arr.map((x) => ({ en: String(x.en).trim(), ko: String(x.ko).trim() })));
+      setStatus(`✅ ${arr.length}개를 읽었어요. 아래에서 확인하고 저장하세요.`);
+    } catch (e) {
+      setStatus("내용을 정리하지 못했어요. 한 줄에 '단어 [탭] 뜻' 형식으로 붙여넣어 보세요.");
+    }
+    setBusy(false);
+  }
+
+  function save() {
+    const clean = rows.filter((r) => r.en.trim() && r.ko.trim());
+    if (!clean.length) return;
+    onSave(day, clean);
+    setRows([]);
+    setText("");
+    setStatus(`🎉 DAY ${day}에 ${clean.length}개를 저장했어요.`);
+    setDay(day + 1);
+  }
+
+  return (
+    <div>
+      <Section label="📅 어느 날짜로 저장할까요">
+        <div className="flex items-center gap-3 flex-wrap">
+          <span style={{ fontFamily: F.mono, fontSize: 14, color: C.muted }}>DAY</span>
+          <input
+            type="number"
+            value={day}
+            onChange={(e) => setDay(Number(e.target.value))}
+            style={{ width: 90, fontFamily: F.mono, fontSize: 16, padding: "10px 12px", border: `1.5px solid ${C.line}`, background: C.card, borderRadius: 12, color: C.ink, outline: "none" }}
+          />
+          {words.some((w) => w.day === day) && (
+            <span style={{ fontFamily: F.body, fontSize: 12.5, color: C.muted }}>이미 단어가 있는 날짜예요. 뒤에 이어 붙습니다.</span>
+          )}
+        </div>
+      </Section>
+
+      <Section label="🔑 PDF 자동 인식 키 (선택)">
+        <div className="flex items-center gap-2 flex-wrap">
+          <input
+            type="password"
+            value={apiKey}
+            onChange={(e) => setApiKey(e.target.value)}
+            placeholder="sk-ant-..."
+            style={{ flex: 1, minWidth: 220, fontFamily: F.mono, fontSize: 13, padding: "10px 12px", border: `1.5px solid ${C.line}`, background: C.card, borderRadius: 12, color: C.ink, outline: "none" }}
+          />
+          <Btn kind="ghost" onClick={saveKey}>{keySaved ? "저장됨 ✓" : "저장"}</Btn>
+        </div>
+        <p style={{ fontFamily: F.body, fontSize: 12.5, color: C.muted, marginTop: 10, lineHeight: 1.7 }}>
+          PDF에서 단어를 자동으로 읽어올 때만 씁니다. 키는 이 브라우저에만 저장되고 사이트에는 올라가지 않아요.
+          키가 없어도 아래 <b>텍스트 붙여넣기</b>는 그대로 됩니다.
+        </p>
+      </Section>
+
+      <Section label="📄 PDF 올리기">
+        <input ref={fileRef} type="file" accept="application/pdf,.pdf" onChange={(e) => e.target.files?.[0] && fromPdf(e.target.files[0])} style={{ display: "none" }} />
+        <Btn onClick={() => fileRef.current?.click()} disabled={busy}>단어 PDF 선택하기</Btn>
+        <p style={{ fontFamily: F.body, fontSize: 13, color: C.muted, marginTop: 10, lineHeight: 1.7 }}>
+          '텝스 최빈출 단어 학습' 표에서 40개 단어와 뜻을 읽어옵니다. 저장 전에 직접 고칠 수 있어요.
+        </p>
+      </Section>
+
+      <Section label="⌨️ 또는 텍스트로 붙여넣기">
+        <textarea
+          value={text}
+          onChange={(e) => setText(e.target.value)}
+          rows={4}
+          placeholder={"forbid\t동) 금지하다\ntenet\t명) (집단의) 주의"}
+          style={{ width: "100%", fontFamily: F.body, fontSize: 13.5, padding: 14, lineHeight: 1.6, border: `1.5px solid ${C.line}`, background: C.card, borderRadius: 12, color: C.ink, outline: "none", resize: "vertical" }}
+        />
+        <div style={{ marginTop: 10 }}>
+          <Btn kind="ghost" onClick={fromText} disabled={busy || !text.trim()}>텍스트에서 단어 뽑기</Btn>
+        </div>
+      </Section>
+
+      {status && <div style={{ fontFamily: F.body, fontSize: 13.5, color: busy ? C.muted : C.blue, margin: "4px 0 18px", fontWeight: 600 }}>{status}</div>}
+
+      {rows.length > 0 && (
+        <>
+          <div style={{ fontFamily: F.body, fontSize: 14, fontWeight: 700, margin: "20px 0 10px" }}>
+            <span style={{ background: HL(), padding: "0 3px" }}>👀 저장 전 확인 — {rows.length}개</span>
+          </div>
+          <Card style={{ maxHeight: 380, overflowY: "auto" }}>
+            {rows.map((r, k) => (
+              <div key={k} className="flex items-center" style={{ borderTop: k ? `1px solid ${C.line}` : "none", gap: 6, padding: "7px 10px" }}>
+                <span style={{ width: 24, fontFamily: F.mono, fontSize: 11, color: C.muted }}>{k + 1}</span>
+                <input
+                  value={r.en}
+                  onChange={(e) => setRows(rows.map((x, j) => (j === k ? { ...x, en: e.target.value } : x)))}
+                  style={{ width: "38%", fontFamily: F.disp, fontSize: 15, padding: "7px 9px", border: `1px solid ${C.line}`, background: C.paper, borderRadius: 8, color: C.ink, outline: "none" }}
+                />
+                <input
+                  value={r.ko}
+                  onChange={(e) => setRows(rows.map((x, j) => (j === k ? { ...x, ko: e.target.value } : x)))}
+                  style={{ flex: 1, minWidth: 0, fontFamily: F.body, fontSize: 13, padding: "7px 9px", border: `1px solid ${C.line}`, background: C.paper, borderRadius: 8, color: C.red, outline: "none" }}
+                />
+                <button onClick={() => setRows(rows.filter((_, j) => j !== k))} style={{ background: "none", border: "none", color: C.muted, cursor: "pointer", fontSize: 14, padding: "0 4px" }}>✕</button>
+              </div>
+            ))}
+          </Card>
+          <div className="flex gap-2" style={{ marginTop: 14 }}>
+            <Btn onClick={save}>💾 DAY {day}에 저장</Btn>
+            <Btn kind="ghost" onClick={() => setRows([])}>취소</Btn>
+          </div>
+        </>
+      )}
+    </div>
+  );
+}
+
+/* ─────────────────────────  🏠 홈  ───────────────────────── */
+function HomeView({ setTab, days, words, totalKnown, wrongCount }) {
+  const range = days.length ? `DAY ${days[0]}–${days[days.length - 1]}` : "단어 없음";
+  const items = [
+    {
+      k: "study", emoji: "📖", title: "암기장", tone: C.yellow,
+      desc: "빨간 시트를 덮고 뜻을 하나씩 확인하며 외워요",
+      meta: `${range} · 외운 단어 ${totalKnown} / ${words.length}`,
+    },
+    {
+      k: "test", emoji: "✍️", title: "테스트", tone: C.blue,
+      desc: "뜻 쓰기와 4지선다로 실력 확인",
+      meta: `단어 ${words.length}개 중에서 출제`,
+    },
+    {
+      k: "wrong", emoji: "🔁", title: "오답 노트", tone: C.coral,
+      desc: "틀린 단어만 모아서 다시 풀어요",
+      meta: wrongCount ? `${wrongCount}개가 기다리는 중` : "아직 오답이 없어요",
+    },
+    {
+      k: "add", emoji: "➕", title: "단어 추가", tone: C.mint,
+      desc: "새 단어 PDF를 올리면 그날 DAY가 생겨요",
+      meta: `지금까지 DAY ${days.length}개`,
+    },
+  ];
+  return (
+    <div style={{ display: "grid", gap: 14, gridTemplateColumns: "repeat(auto-fit, minmax(250px, 1fr))" }}>
+      {items.map((it) => (
+        <button
+          key={it.k}
+          onClick={() => setTab(it.k)}
+          style={{
+            textAlign: "left", cursor: "pointer", background: C.card, border: `1px solid ${C.line}`,
+            borderLeft: `7px solid ${it.tone}`, borderRadius: 18, boxShadow: SHADOW, padding: "22px 20px",
+            display: "flex", flexDirection: "column", gap: 6,
+          }}
+        >
+          <span style={{ fontSize: 30, lineHeight: 1 }}>{it.emoji}</span>
+          <span style={{ fontFamily: F.body, fontSize: 20, fontWeight: 700, color: C.ink, marginTop: 4 }}>{it.title}</span>
+          <span style={{ fontFamily: F.body, fontSize: 13.5, color: C.muted, lineHeight: 1.6 }}>{it.desc}</span>
+          <span style={{ fontFamily: F.body, fontSize: 12, color: it.k === "wrong" && wrongCount ? C.coral : C.muted, fontWeight: 600, marginTop: 4 }}>
+            {it.meta}
+          </span>
+        </button>
+      ))}
+    </div>
+  );
+}
+
+/* ─────────────────────────  앱  ───────────────────────── */
+function App() {
+  const [words, setWords] = useState([]);
+  const [prog, setProg] = useState({});
+  const [ready, setReady] = useState(false);
+  const [tab, setTab] = useState("home");
+  const [day, setDay] = useState(6);
+  const [jump, setJump] = useState({ scope: null, n: 0 });
+
+  useEffect(() => {
+    (async () => {
+      const w = sGet(KEY_W);
+      const p = sGet(KEY_P);
+      const list = Array.isArray(w) && w.length ? w : buildSeed();
+      setWords(list);
+      setProg(p || {});
+      setDay(Math.min(...list.map((x) => x.day)));
+      if (!Array.isArray(w) || !w.length) sSet(KEY_W, list);
+      setReady(true);
+    })();
+  }, []);
+
+  const days = useMemo(() => [...new Set(words.map((w) => w.day))].sort((a, b) => a - b), [words]);
+  const wrongCount = useMemo(() => words.filter((w) => (prog[w.id]?.w || 0) > 0).length, [words, prog]);
+
+  function toggleKnown(id) {
+    setProg((p) => {
+      const n = { ...p, [id]: { ...(p[id] || {}), known: !p[id]?.known } };
+      sSet(KEY_P, n);
+      return n;
+    });
+  }
+  function record(id, correct) {
+    setProg((p) => {
+      const cur = p[id] || {};
+      const n = {
+        ...p,
+        [id]: correct
+          ? { ...cur, c: (cur.c || 0) + 1, w: Math.max(0, (cur.w || 0) - 1) }
+          : { ...cur, w: (cur.w || 0) + 1 },
+      };
+      sSet(KEY_P, n);
+      return n;
+    });
+  }
+  function saveNewDay(d, rows) {
+    setWords((prev) => {
+      const base = prev.filter((w) => w.day === d).length;
+      const add = rows.map((r, i) => ({ id: `${d}-${base + i}`, day: d, en: r.en.trim(), ko: r.ko.trim() }));
+      const n = [...prev, ...add].sort((a, b) => a.day - b.day);
+      sSet(KEY_W, n);
+      return n;
+    });
+    setDay(d);
+  }
+  function clearAllWrong() {
+    setProg((p) => {
+      const n = {};
+      Object.keys(p).forEach((k) => (n[k] = { ...p[k], w: 0 }));
+      sSet(KEY_P, n);
+      return n;
+    });
+  }
+  function clearOneWrong(id) {
+    setProg((p) => {
+      const n = { ...p, [id]: { ...(p[id] || {}), w: 0 } };
+      sSet(KEY_P, n);
+      return n;
+    });
+  }
+  function goWrongTest() {
+    setJump((j) => ({ scope: "wrong", n: j.n + 1 }));
+    setTab("test");
+  }
+
+  const totalKnown = words.filter((w) => prog[w.id]?.known).length;
+  const pct = words.length ? Math.round((totalKnown / words.length) * 100) : 0;
+
+  if (!ready)
+    return (
+      <div style={{ background: C.paper, minHeight: 480, display: "flex", alignItems: "center", justifyContent: "center", fontFamily: F.body, fontSize: 14, color: C.muted }}>
+        📚 단어를 불러오는 중…
+      </div>
+    );
+
+  const TABS = [
+    ["study", "📖 암기장", null],
+    ["test", "✍️ 테스트", null],
+    ["wrong", "🔁 오답 노트", wrongCount],
+    ["add", "➕ 단어 추가", null],
+  ];
+
+  return (
+    <div style={{ background: C.paper, minHeight: "100vh", color: C.ink }}>
+      <style>{`
+        @import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600&family=Gothic+A1:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap');
+        * { box-sizing: border-box; }
+        button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 2.5px solid ${C.blue}; outline-offset: 2px; }
+        button:hover:not(:disabled) { filter: brightness(0.97); }
+        @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+      `}</style>
+
+      <div style={{ maxWidth: 780, margin: "0 auto", padding: "26px 16px 70px" }}>
+        <header style={{ marginBottom: 20 }}>
+          <div className="flex items-end justify-between flex-wrap" style={{ gap: 12 }}>
+            <div>
+              <div style={{ fontFamily: F.body, fontSize: 12, letterSpacing: "0.14em", color: C.blue, fontWeight: 700 }}>
+                TEPS VOCABULARY
+              </div>
+              <h1
+                onClick={() => setTab("home")}
+                title="홈으로"
+                style={{ fontFamily: F.disp, fontSize: 36, lineHeight: 1.1, margin: "6px 0 0", fontWeight: 600, cursor: "pointer" }}
+              >
+                <span style={{ background: HL(), padding: "0 4px" }}>오늘의 단어장</span>
+              </h1>
+            </div>
+            <div style={{ minWidth: 168, flex: "0 0 auto" }}>
+              <div style={{ fontFamily: F.body, fontSize: 12.5, color: C.muted, marginBottom: 6, textAlign: "right" }}>
+                ✅ 외운 단어 <b style={{ color: C.ink }}>{totalKnown}</b> / {words.length} · {pct}%
+              </div>
+              <Bar pct={pct} />
+            </div>
+          </div>
+        </header>
+
+        <nav className="flex flex-wrap" style={{ gap: 8, marginBottom: 26, display: tab === "home" ? "none" : "flex" }}>
+          <button
+            onClick={() => setTab("home")}
+            style={{
+              fontFamily: F.body, fontSize: 14.5, fontWeight: 500, padding: "10px 16px", borderRadius: 999,
+              cursor: "pointer", background: C.card, color: C.muted, border: `1.5px solid ${C.line}`,
+            }}
+          >
+            🏠 홈
+          </button>
+          {TABS.map(([k, label, badge]) => {
+            const on = tab === k;
+            return (
+              <button
+                key={k}
+                onClick={() => setTab(k)}
+                style={{
+                  fontFamily: F.body, fontSize: 14.5, fontWeight: on ? 700 : 500,
+                  padding: "10px 16px", borderRadius: 999, cursor: "pointer",
+                  background: on ? C.ink : C.card, color: on ? "#fff" : C.muted,
+                  border: `1.5px solid ${on ? C.ink : C.line}`,
+                  boxShadow: on ? "0 2px 0 rgba(36,34,41,0.15)" : "none",
+                  display: "flex", alignItems: "center", gap: 7,
+                }}
+              >
+                {label}
+                {badge ? (
+                  <span style={{ fontFamily: F.mono, fontSize: 11, fontWeight: 600, background: on ? "rgba(255,255,255,0.22)" : C.coral, color: "#fff", borderRadius: 999, padding: "1px 7px" }}>
+                    {badge}
+                  </span>
+                ) : null}
+              </button>
+            );
+          })}
+        </nav>
+
+        {tab === "home" && (
+          <HomeView setTab={setTab} days={days} words={words} totalKnown={totalKnown} wrongCount={wrongCount} />
+        )}
+        {tab === "study" && (
+          <StudyView words={words} days={days} day={days.includes(day) ? day : days[0]} setDay={setDay} prog={prog} toggleKnown={toggleKnown} />
+        )}
+        {tab === "test" && <TestView words={words} days={days} prog={prog} record={record} jump={jump} />}
+        {tab === "wrong" && (
+          <WrongView words={words} prog={prog} clearAll={clearAllWrong} clearOne={clearOneWrong} goTest={goWrongTest} />
+        )}
+        {tab === "add" && <AddView words={words} days={days} onSave={saveNewDay} />}
+
+        <footer style={{ marginTop: 52, paddingTop: 16, borderTop: `1px solid ${C.line}`, fontFamily: F.body, fontSize: 12, color: C.muted }}>
+          💾 진도와 오답은 이 기기에 자동으로 저장됩니다
+        </footer>
+      </div>
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+
+} catch (e) {
+  window.__err(e && e.stack ? e.stack : e);
+}
+</script>
+</body>
+</html>
